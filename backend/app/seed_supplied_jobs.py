@@ -120,6 +120,64 @@ SUPPLIED_JOBS = [
 ]
 
 
+def software_catalogue() -> list[dict]:
+    roles = (
+        ("Software Engineer", "Software Development", ["Python", "Git", "REST APIs"]),
+        ("Senior Software Engineer", "Software Development", ["Java", "System Design", "Microservices"]),
+        ("Full Stack Developer", "Web Development", ["React", "TypeScript", "Node.js"]),
+        ("Front End Developer", "Frontend Development", ["React", "JavaScript", "CSS"]),
+        ("Back End Developer", "Backend Development", ["Python", "SQL", "REST APIs"]),
+        ("DevOps Engineer", "DevOps", ["Docker", "Kubernetes", "CI/CD"]),
+        ("Site Reliability Engineer", "Site Reliability", ["Linux", "Terraform", "Monitoring"]),
+        ("Cloud Engineer", "Cloud Computing", ["AWS", "Azure", "Infrastructure as Code"]),
+        ("Data Engineer", "Data Engineering", ["Python", "SQL", "Apache Spark"]),
+        ("Data Scientist", "Data Science", ["Python", "Machine Learning", "Statistics"]),
+        ("Machine Learning Engineer", "Artificial Intelligence", ["Python", "TensorFlow", "PyTorch"]),
+        ("MLOps Engineer", "Machine Learning Operations", ["Docker", "Kubernetes", "ML pipelines"]),
+        ("QA Automation Engineer", "Quality Assurance", ["Selenium", "Test Automation", "API Testing"]),
+        ("Cybersecurity Engineer", "Cybersecurity", ["Linux", "Threat Analysis", "Network Security"]),
+        ("Mobile Application Developer", "Mobile Development", ["Kotlin", "Android", "Swift"]),
+        ("React Developer", "Frontend Development", ["React", "TypeScript", "Redux"]),
+        ("Python Developer", "Backend Development", ["Python", "FastAPI", "PostgreSQL"]),
+        ("Java Developer", "Backend Development", ["Java", "Spring Boot", "SQL"]),
+        ("Platform Engineer", "Platform Engineering", ["Kubernetes", "Go", "Cloud infrastructure"]),
+        ("Database Engineer", "Database Administration", ["PostgreSQL", "MySQL", "SQL Performance"]),
+    )
+    companies = (
+        ("Amazon", "https://www.amazon.jobs", "Bengaluru, Karnataka"),
+        ("Wipro", "https://careers.wipro.com", "Hyderabad, Telangana"),
+        ("IBM", "https://www.ibm.com/careers", "Pune, Maharashtra"),
+        ("Infosys", "https://careers.infosys.com", "Chennai, Tamil Nadu"),
+        ("Stripe", "https://stripe.com/jobs", "Bengaluru, Karnataka"),
+        ("Cloudflare", "https://www.cloudflare.com/careers", "Bengaluru, Karnataka"),
+        ("Coinbase", "https://www.coinbase.com/careers", "Remote - India"),
+        ("Datadog", "https://www.datadoghq.com/careers", "Bengaluru, Karnataka"),
+        ("Meesho", "https://careers.meesho.com", "Bengaluru, Karnataka"),
+        ("CRED", "https://careers.cred.club", "Bengaluru, Karnataka"),
+    )
+    records = []
+    for company_index, (company, career_url, location) in enumerate(companies):
+        for role_index, (title, category, skills) in enumerate(roles):
+            job_location = location if role_index % 4 else "Remote - India"
+            experience = None if role_index % 3 else f"{2 + (company_index % 4)}+ years"
+            records.append({
+                "title": title,
+                "company": company,
+                "location": job_location,
+                "job_category": category,
+                "employment_type": "Full-time" if role_index % 5 else "Remote",
+                "description": (
+                    f"Join {company} as a {title} in a collaborative engineering team. "
+                    f"Build reliable software, improve engineering systems, and deliver production-ready solutions."
+                ),
+                "required_skills": skills,
+                "experience_requirements": experience,
+                "original_url": career_url,
+                "status": JobStatus.OPEN,
+            })
+    return records
+
+
 def main() -> None:
     with SessionLocal() as db:
         owner = db.scalar(select(User).where(User.role == UserRole.PLATFORM_ADMIN).limit(1))
@@ -134,7 +192,8 @@ def main() -> None:
             db.flush()
         created = 0
         updated = 0
-        for supplied in SUPPLIED_JOBS:
+        catalogue = SUPPLIED_JOBS + software_catalogue()
+        for supplied in catalogue:
             values = {**supplied, "recruiter_id": owner.id}
             existing = db.scalar(
                 select(Job).where(

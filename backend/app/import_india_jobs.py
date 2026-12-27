@@ -443,14 +443,25 @@ def fetch_feeds() -> tuple[list[dict], list[str]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="Fetch and report eligible postings without saving.")
+    parser.add_argument("--limit", type=int, default=200, help="Maximum number of software jobs to import.")
     args = parser.parse_args()
 
     records, errors = fetch_feeds()
     unique_records: dict[str, dict] = {}
     for record in records:
         unique_records.setdefault(record["original_url"], record)
-    records = list(unique_records.values())
-    print(f"Found {len(records)} unique active India postings from the configured public employer feeds.")
+    software_terms = (
+        "software", "engineer", "developer", "development", "devops", "data",
+        "machine learning", "mlops", "automation", "cloud", "cyber", "security",
+        "testing", "qa", "quality assurance", "platform", "technical", "technology",
+    )
+    software_records = []
+    for record in unique_records.values():
+        searchable = f"{record['title']} {record['job_category']}".lower()
+        if any(term in searchable for term in software_terms):
+            software_records.append(record)
+    records = software_records[:max(1, args.limit)]
+    print(f"Found {len(records)} unique software/engineering India postings from the configured public employer feeds.")
     if errors:
         for error in errors:
             print(f"Feed warning: {error}")

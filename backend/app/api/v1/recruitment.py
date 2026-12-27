@@ -167,10 +167,12 @@ def list_jobs(
         query = query.where(Job.job_category == category.strip())
     if it_only:
         it_patterns = (
-            "software", "software development", "software engineer", "developer",
-            "development engineer", "sde", "devops", "data engineer", "quality assurance",
-            "test engineer", "automation", "cloud engineer", "mlops", "machine learning engineer",
-            "site reliability", "backend", "front end", "frontend", "full stack", "technical",
+            "software", "software development", "software engineer", "developer", "development",
+            "development engineer", "sde", "devops", "data engineer", "data science",
+            "quality assurance", "qa", "test engineer", "automation", "cloud engineer",
+            "mlops", "machine learning", "machine learning engineer", "site reliability",
+            "backend", "back end", "front end", "frontend", "full stack", "web", "database",
+            "mobile", "platform", "cybersecurity", "security", "technical", "technology",
         )
         filters = []
         for pattern in it_patterns:
