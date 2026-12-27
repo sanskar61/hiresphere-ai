@@ -18,12 +18,19 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    bind = op.get_bind()
+    if bind.dialect.name == "postgresql":
+        skills_type = postgresql.JSON(astext_type=sa.Text())
+        skills_default = sa.text("'[]'::json")
+    else:
+        skills_type = sa.JSON()
+        skills_default = sa.text("'[]'")
     op.add_column(
         "jobs",
         sa.Column(
             "required_skills",
-            postgresql.JSON(astext_type=sa.Text()),
-            server_default=sa.text("'[]'::json"),
+            skills_type,
+            server_default=skills_default,
             nullable=False,
         ),
     )

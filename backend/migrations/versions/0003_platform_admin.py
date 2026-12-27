@@ -17,11 +17,15 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.execute("ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'platform_admin'")
+    bind = op.get_bind()
+    if bind.dialect.name == "postgresql":
+        op.execute("ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'platform_admin'")
 
 
 def downgrade() -> None:
     bind = op.get_bind()
+    if bind.dialect.name != "postgresql":
+        return
     has_admins = bind.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM users WHERE role = 'platform_admin')"))
     if has_admins:
         raise RuntimeError("Cannot remove platform_admin role while platform administrator accounts exist.")

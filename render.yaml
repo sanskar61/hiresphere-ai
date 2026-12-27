@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        value: sqlite:////tmp/hiresphere.sqlite3
       - key: RESUME_STORAGE_PATH
         value: /tmp/hiresphere/resumes
       - key: REDIS_URL
