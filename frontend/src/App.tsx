@@ -777,6 +777,11 @@ function PublicPage({
           onNext={onNext}
         />
       </section>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-center px-5 text-sm text-slate-500 lg:px-10">
+          <p>Created by <span className="font-semibold text-slate-800">Sanskar Upadhyay</span></p>
+        </div>
+      </footer>
       {selectedJob && (
         <div className="fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-xl border border-indigo-200 bg-white p-4 shadow-xl">
           <p className="font-semibold">{selectedJob.title}</p>
