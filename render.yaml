@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: hiresphere-ai
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: OWNER_BOOTSTRAP_ENABLED
+        value: false
+      - key: SESSION_COOKIE_NAME
+        value: hiresphere_session
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: RESUME_STORAGE_PATH
+        value: /tmp/hiresphere/resumes
+      - key: REDIS_URL
+        value: redis://localhost:6379/0
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_API_BASE
+        value: https://api.openai.com/v1
+      - key: AI_MODEL
+        value: gpt-4o-mini

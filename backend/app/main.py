@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.ai import router as ai_router
 from app.api.v1.auth import router as auth_router
@@ -18,6 +22,21 @@ app.include_router(users_router)
 app.include_router(recruitment_router)
 
 
-@app.get("/", include_in_schema=False)
-def root() -> dict[str, str]:
-    return {"name": settings.app_name, "docs": "/docs"}
+frontend_dir = Path("/app/frontend/dist")
+if frontend_dir.is_dir():
+    app.mount("/assets", StaticFiles(directory=frontend_dir / "assets"), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    def frontend_index() -> FileResponse:
+        return FileResponse(frontend_dir / "index.html")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def frontend_fallback(full_path: str) -> FileResponse:
+        candidate = frontend_dir / full_path
+        if candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(frontend_dir / "index.html")
+else:
+    @app.get("/", include_in_schema=False)
+    def root() -> dict[str, str]:
+        return {"name": settings.app_name, "docs": "/docs"}

@@ -4,6 +4,18 @@ HireSphere AI is a working recruitment MVP: candidates create accounts, browse a
 
 AI decision automation is not part of this MVP. Application stages and hiring decisions are controlled by authorized people.
 
+## Free deployment
+
+The repository includes `render.yaml` for a one-service Render deployment. The combined service builds the React frontend and serves it from FastAPI, runs Alembic migrations at startup, and exposes the app on HTTPS.
+
+1. Create a free Neon PostgreSQL database and copy its connection string.
+2. In Render, select **New > Blueprint** and connect this GitHub repository.
+3. Set `DATABASE_URL` to the Neon PostgreSQL connection string. Render can generate `JWT_SECRET_KEY` automatically.
+4. Keep `APP_ENV=production` and `OWNER_BOOTSTRAP_ENABLED=false`. Provision the first owner through the operator CLI or add a production owner provisioning workflow before launch.
+5. Deploy. Render will build the Docker image, run migrations, and expose the app publicly.
+
+The free setup has no persistent private-file disk. Profile photos and uploaded resumes are therefore not durable across free Render restarts. Use Render persistent disks or an S3-compatible service before storing real candidate files in production.
+
 ## Run locally
 
 ### Requirements
