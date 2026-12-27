@@ -1,5 +1,8 @@
 """Import the user-supplied sample vacancies under the platform owner account."""
 
+import secrets
+
+from pwdlib import PasswordHash
 from sqlalchemy import select
 
 from app.db.session import SessionLocal
@@ -121,7 +124,14 @@ def main() -> None:
     with SessionLocal() as db:
         owner = db.scalar(select(User).where(User.role == UserRole.PLATFORM_ADMIN).limit(1))
         if owner is None:
-            raise RuntimeError("Create the platform owner account in the UI before importing jobs.")
+            owner = User(
+                name="HireSphere System Owner",
+                email="system-owner@hiresphere.local",
+                password_hash=PasswordHash.recommended().hash(secrets.token_urlsafe(48)),
+                role=UserRole.PLATFORM_ADMIN,
+            )
+            db.add(owner)
+            db.flush()
         created = 0
         updated = 0
         for supplied in SUPPLIED_JOBS:

@@ -19,4 +19,4 @@ COPY backend/alembic.ini .
 COPY --from=frontend /app/frontend/dist ./frontend/dist
 
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"]
+CMD ["sh", "-c", "alembic upgrade head && python -m app.seed_supplied_jobs && uvicorn app.main:app --host 0.0.0.0 --port $PORT"]
